@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>YieldsAcres | Partner Portal</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{background:#0b162c;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.gold-text{color:#f4c430}.gold-bg{background:#f4c430;color:#0b162c}
+.luxury-card{background:#12213d;border:1px solid rgba(244,196,48,.25);box-shadow:0 20px 45px rgba(0,0,0,.35)}
+.input-field{background:#0b162c;border:1px solid rgba(255,255,255,.18);color:#fff;width:100%;padding:12px;border-radius:10px}
+.input-field:focus{outline:none;border-color:#f4c430}
+.hidden-view{display:none}
+label{font-size:13px;color:#cbd5e1;display:block;margin-bottom:4px}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+<header class="border-b border-white/10 sticky top-0 z-30" style="background:#0b162c">
+<div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+<div class="text-2xl font-bold">Yields<span class="gold-text">Acres</span> <span class="text-xs uppercase tracking-widest text-slate-400 ml-2">Partner Portal</span></div>
+<nav class="flex gap-3 text-sm">
+<button onclick="showView('register')" class="px-2 py-1">Register</button>
+<button onclick="showView('login')" class="border border-[#f4c430] gold-text px-4 py-2 rounded-lg font-semibold">Login</button>
+</nav></div></header>
+
+<main class="flex-1 px-4 py-10">
+<!-- REGISTER -->
+<section id="view-register" class="max-w-3xl mx-auto">
+<div class="luxury-card rounded-2xl p-6 md:p-10">
+<div class="text-center mb-8"><span class="text-xs uppercase tracking-widest px-3 py-1 rounded-full bg-[#f4c430]/15 gold-text border border-[#f4c430]/40">Partner Onboarding</span>
+<h1 class="text-3xl font-bold mt-3">List Your Property</h1><p class="text-slate-300 text-sm mt-2">Join YieldsAcres curated homestay subscription network.</p></div>
+<div id="regError" class="hidden mb-6 p-4 rounded-xl bg-red-500/15 border border-red-400/50 text-red-200 text-sm whitespace-pre-wrap"></div>
+<div id="regSuccess" class="hidden text-center py-6"><div class="text-4xl">✅</div><h2 class="text-2xl font-bold mt-3">APPLICATION RECEIVED</h2><p class="text-slate-300 text-sm mt-2">We will review your property and share your Partner ID after approval</p><button onclick="showView('login')" class="mt-5 border border-[#f4c430] gold-text px-5 py-2 rounded-lg">Sign in to your dashboard →</button></div>
+<form id="regForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<div><label>Owner name</label><input class="input-field" name="owner_name" required maxlength="160" placeholder="Your full name"/></div>
+<div><label>Mobile</label><input class="input-field" name="mobile" required maxlength="32" placeholder="98XXX XXXXX" inputmode="numeric"/></div>
+<div class="md:col-span-2"><label>Email address</label><input class="input-field" type="email" name="email" required placeholder="owner@yourstay.com"/></div>
+<div class="md:col-span-2"><label>Property name</label><input class="input-field" name="property_name" required maxlength="160" placeholder="Your property name"/></div>
+<div><label>City / Locality</label><input class="input-field" name="city" required maxlength="160" placeholder="e.g. Old Manali"/></div>
+<div><label>State</label><input class="input-field" name="state" required maxlength="160" placeholder="e.g. Himachal Pradesh"/></div>
+<div class="md:col-span-2"><label>Google Map Link (optional)</label><input class="input-field" name="google_maps_link" placeholder="Paste Google Maps link, e.g. https://maps.app.goo.gl/xxxx"/></div>
+<div><label>Property type</label><select class="input-field" name="property_type" required><option value="mountain_cottage">Mountain Cottage</option><option value="heritage_estate">Heritage Estate</option><option value="coastal_haven">Coastal Haven</option><option value="city_retreat">City Retreat</option></select></div>
+<div><label>Rooms / bedrooms</label><input class="input-field" type="number" name="rooms" min="1" placeholder="e.g. 2" required/></div>
+<div class="md:col-span-2"><label>Photos (up to 5)</label><input class="input-field" type="file" name="photos" accept="image/*" multiple/><p class="text-xs text-slate-400 mt-1">Clear, well-lit photos of rooms &amp; views work best.</p></div>
+<div class="md:col-span-2"><label>Password (min 8)</label><input class="input-field" type="password" name="password" minlength="8" required placeholder="Min. 8 characters"/></div>
+<div class="md:col-span-2"><button id="regBtn" class="gold-bg w-full py-3 rounded-xl font-bold">Submit application →</button><p class="text-xs text-slate-400 mt-2 text-center">By submitting, your application goes to pending approval.</p></div>
+</form>
+<p class="text-center mt-4 text-sm"><a href="#" onclick="showView('login');return false;" class="gold-text">Already a partner? Sign in</a></p>
+</div></section>
+
+<!-- LOGIN -->
+<section id="view-login" class="hidden-view max-w-xl mx-auto">
+<div class="luxury-card rounded-2xl p-6 md:p-10"><h1 class="text-3xl font-bold text-center">Partner Login</h1><p class="text-slate-300 text-sm text-center mt-2">Use your Email + Password</p>
+<div id="loginError" class="hidden mt-4 p-3 rounded-xl bg-red-500/15 border border-red-400/50 text-red-200 text-sm"></div>
+<div id="loginSuccess" class="hidden mt-4 p-4 rounded-xl bg-green-500/15 border border-green-400/50 text-green-200 text-sm"></div>
+<form id="loginForm" class="mt-6 space-y-4"><div><label>Email</label><input class="input-field" type="email" name="email" required placeholder="owner@yourstay.com"/></div><div><label>Password</label><input class="input-field" type="password" name="password" required placeholder="Your password"/></div><button class="gold-bg w-full py-3 rounded-xl font-bold">Login →</button></form>
+<p class="text-center mt-4 text-sm"><a href="#" onclick="showView('register');return false;" class="gold-text">New partner? Register</a></p></div></section>
+
+<!-- DASHBOARD -->
+<section id="view-dashboard" class="hidden-view max-w-3xl mx-auto">
+<div class="luxury-card rounded-2xl p-6 md:p-10"><h1 class="text-3xl font-bold">Welcome, <span id="dashName"></span></h1><p class="text-slate-300 text-sm mt-2">Your Partner ID: <b id="dashId" class="gold-text"></b> • Status: <b id="dashStatus"></b></p>
+<div class="grid grid-cols-2 gap-4 mt-6"><div class="rounded-xl p-4" style="background:#0b162c"><p class="text-xs text-slate-400">Property</p><p id="dashProp" class="font-bold mt-1">-</p></div><div class="rounded-xl p-4" style="background:#0b162c"><p class="text-xs text-slate-400">Location</p><p id="dashLoc" class="font-bold mt-1">-</p></div></div>
+<button onclick="showView('register')" class="mt-6 border border-[#f4c430] gold-text px-5 py-2 rounded-lg">Logout</button></div></section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://cjqjomwfmpgzwonoawbj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_sklQKSBbSEKIt5uOtVE84w_CL0Cb1-P";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+function showView(name){
+  ['register','login','dashboard'].forEach(v=>document.getElementById('view-'+v).classList.add('hidden-view'));
+  document.getElementById('view-'+name).classList.remove('hidden-view');
+  window.scrollTo(0,0);
+}
+function showErr(id,msg){ const el=document.getElementById(id); el.textContent=msg; el.classList.remove('hidden'); }
+
+document.getElementById('regForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn=document.getElementById('regBtn'); btn.textContent='Submitting…'; btn.disabled=true;
+  document.getElementById('regError').classList.add('hidden');
+  const fd=new FormData(e.target);
+  const owner_name=String(fd.get('owner_name')||'').trim(),
+        mobile=String(fd.get('mobile')||'').trim(),
+        email=String(fd.get('email')||'').trim().toLowerCase(),
+        property_name=String(fd.get('property_name')||'').trim(),
+        city=String(fd.get('city')||'').trim(),
+        state=String(fd.get('state')||'').trim(),
+        location=city + ", " + state,
+        google_maps_link=String(fd.get('google_maps_link')||'').trim(),
+        property_type=fd.get('property_type'), rooms=parseInt(fd.get('rooms')||'2'), password=String(fd.get('password')||'').trim();
+  const photos=fd.getAll('photos').filter(f=>f instanceof File && f.size>0).slice(0,5);
+  try{
+    if(!SUPABASE_ANON_KEY.startsWith('sb_')) throw new Error('Supabase Publishable Key missing hai. index.html me SUPABASE_ANON_KEY wali line me apni sb_publishable_ wali key paste karo.');
+    if(!city || !state) throw new Error('City / Locality aur State dono bharo.');
+    const {data:existing} = await sb.from('partners').select('id').eq('email', email).maybeSingle();
+    if(existing) throw new Error('Ye email pehle se registered hai. Please Login karo.');
+    const {data:partner, error:pErr} = await sb.from('partners').insert([{owner_name, mobile, email, password, status:'pending'}]).select().single();
+    if(pErr) throw pErr;
+    let photo_urls=[];
+    for(const f of photos){
+      const path = partner.id+'/'+Date.now()+'-'+f.name;
+      const {error:upErr} = await sb.storage.from('property-photos').upload(path, f, {upsert:true});
+      if(!upErr){ const {data:pub}=sb.storage.from('property-photos').getPublicUrl(path); photo_urls.push(pub.publicUrl); }
+    }
+    const {error:propErr} = await sb.from('properties').insert([{partner_uuid:partner.id, name:property_name, location, type:property_type, bedrooms:rooms, status:'pending', photo_urls, google_maps_link: google_maps_link || null}]);
+    if(propErr) throw propErr;
+    document.getElementById('regForm').classList.add('hidden');
+    document.getElementById('regSuccess').classList.remove('hidden');
+  }catch(err){
+    console.log(err);
+    showErr('regError', 'Real Error: ' + (err.message || JSON.stringify(err)));
+  }finally{ btn.textContent='Submit application →'; btn.disabled=false; }
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const fd=new FormData(e.target);
+  const email=String(fd.get('email')||'').trim().toLowerCase(), password=String(fd.get('password')||'').trim();
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('loginSuccess').classList.add('hidden');
+  const {data, error} = await sb.from('partners').select('*').eq('email',email).eq('password',password).maybeSingle();
+  if(error || !data){ showErr('loginError','Real Error: ' + (error?.message || 'Email / Password galat hai')); return; }
+  if(data.status==='pending'){ const el=document.getElementById('loginSuccess'); el.textContent='Login ho gaya, par abhi Pending approval hai. Partner ID: '+ (data.partner_id || 'Approval ke baad milega'); el.classList.remove('hidden'); return; }
+  document.getElementById('dashName').textContent=data.owner_name;
+  document.getElementById('dashId').textContent=data.partner_id || '-';
+  document.getElementById('dashStatus').textContent=data.status;
+  const {data:prop} = await sb.from('properties').select('*').eq('partner_uuid',data.id).maybeSingle();
+  if(prop){ document.getElementById('dashProp').textContent=prop.name; document.getElementById('dashLoc').textContent=prop.location; }
+  showView('dashboard');
+});
+</script>
+</body></html>
